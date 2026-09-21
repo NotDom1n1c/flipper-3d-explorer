@@ -136,7 +136,7 @@ interface FlipperModelProps {
 }
 
 function FlipperModel({ selectedPart, onSelectPart, explodedView }: FlipperModelProps) {
-  const { scene } = useGLTF("/flipper_zero.glb");
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}flipper_zero.glb`);
   const groupRef = useRef<THREE.Group>(null);
   const meshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
   const originalPositionsRef = useRef<Map<string, THREE.Vector3>>(new Map());
