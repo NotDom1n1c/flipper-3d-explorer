@@ -1,65 +1,39 @@
-import { FlipperViewer } from "@/components/FlipperViewer";
-import { FlipperScreen } from "@/components/FlipperScreen";
+import { FlipperViewer, type Mode } from "@/components/FlipperViewer";
 import { useState } from "react";
 
-const VIEWS = [
-  { key: "model", label: "3D Model" },
-  { key: "screen", label: "Screen" },
-] as const;
+const VIEWS: { key: Mode; label: string }[] = [
+  { key: "explore", label: "Take apart" },
+  { key: "use", label: "Use it" },
+];
 
 export default function Home() {
-  const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("model");
-  const showScreen = view === "screen";
+  const [mode, setMode] = useState<Mode>(() => (location.hash === "#explore" ? "explore" : "use"));
 
   return (
-    <div className="h-screen bg-background flex flex-col">
-      {/* Masthead */}
-      <header className="shrink-0 border-b border-border px-6 md:px-10 py-4 flex items-end justify-between gap-6 rise-in">
-        <div className="min-w-0">
-          <p className="font-mono text-[10px] tracking-[0.28em] uppercase text-accent mb-1.5">
-            Interactive Teardown · No. 01
-          </p>
-          <h1 className="font-display font-medium text-3xl md:text-[34px] leading-none text-foreground truncate">
-            Flipper Zero
-          </h1>
-        </div>
-
-        {/* View switch */}
-        <div className="shrink-0 flex items-center gap-1 border border-border rounded-full p-1 bg-card">
+    <div className="h-dvh bg-background flex flex-col">
+      <header className="shrink-0 px-6 md:px-10 pt-4 md:pt-5 pb-3 md:pb-4 flex items-end justify-between gap-6">
+        <h1 className="font-display font-medium text-[24px] md:text-[38px] leading-none pb-2 md:pb-0 text-foreground whitespace-nowrap">Flipper Zero</h1>
+        <nav className="shrink-0 flex items-center gap-4 md:gap-6" aria-label="View">
           {VIEWS.map((v) => (
             <button
               key={v.key}
-              onClick={() => setView(v.key)}
-              className={`px-4 py-1.5 rounded-full font-mono text-[11px] tracking-[0.12em] uppercase transition-colors ${
-                view === v.key
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground"
+              aria-pressed={mode === v.key}
+              onClick={() => {
+                setMode(v.key);
+                history.replaceState(null, "", `#${v.key}`);
+              }}
+              className={`min-h-11 px-1 text-[16px] md:text-[17px] border-b-[3px] transition-colors ${
+                mode === v.key ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {v.label}
             </button>
           ))}
-        </div>
+        </nav>
       </header>
-
-      {/* Main Content */}
-      <main className={`flex-1 min-h-0 ${showScreen ? "overflow-auto" : "overflow-hidden"}`}>
-        {showScreen ? (
-          <div className="flex justify-center items-start py-10 px-4">
-            <FlipperScreen />
-          </div>
-        ) : (
-          <FlipperViewer />
-        )}
+      <main className="flex-1 min-h-0">
+        <FlipperViewer mode={mode} />
       </main>
-
-      {/* Spec strip */}
-      <footer className="shrink-0 border-t border-border px-6 md:px-10 py-2.5 hidden lg:flex items-center justify-between gap-6 font-mono text-[10px] tracking-[0.18em] uppercase text-muted-foreground whitespace-nowrap">
-        <span>100 × 40 × 25 mm · 102 g</span>
-        <span>ARM Cortex-M4 · 64 MHz</span>
-        <span>1.4″ LCD · 128 × 64 px</span>
-        <span>Sub-GHz · NFC · RFID · IR · BLE</span>
-      </footer>
     </div>
   );
 }
